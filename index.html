@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>DN Item Ageing Register</title>
+<style>
+:root{--bg:#fff;--panel:#f7f8fb;--fg:#111827;--muted:#6b7280;--line:#e5e7eb;--acc:#1e3a8a;--teal:#0ea5a4;--tealD:#0f766e;--red:#dc2626}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{padding:16px max(2vw,16px) 28px;display:flex;flex-direction:column;gap:12px;max-width:1800px;margin:0 auto}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-bottom:12px;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#1e3a8a,#0ea5a4 55%,#f59e0b) 1}
+h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0}
+.sub{margin:3px 0 0;color:var(--muted);font-size:12.5px}
+.meta{display:flex;gap:24px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.meta b{display:block;color:var(--fg);font-weight:500;font-size:12.5px;margin-top:1px}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.kpi{padding:9px 14px;border-left:1px solid var(--line);border-top:3px solid var(--kc)}
+.kpi:first-child{border-left:0}
+.kpi:nth-child(1){--kc:#1e3a8a}.kpi:nth-child(2){--kc:#0ea5a4}.kpi:nth-child(3){--kc:#7c3aed}.kpi:nth-child(4){--kc:#0284c7}.kpi:nth-child(5){--kc:#d97706}.kpi:nth-child(6){--kc:#dc2626}
+.kpi span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{display:block;font-size:17px;font-weight:600;color:var(--kc);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{display:block;font-size:11px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.in,.btn,.mbtn{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);padding:0 9px;font:inherit;font-size:12.5px}
+.in:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #1e3a8a14}
+.q{flex:1 1 260px}.sm{flex:0 1 150px}
+.date{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}.date .in{width:136px}
+.btn,.mbtn{cursor:pointer}
+.btn:hover,.mbtn:hover{border-color:#9ca3af}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500}
+.btn:disabled{opacity:.4;cursor:default}
+.link{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:12.5px}
+.mf{position:relative}
+.mbtn{display:flex;align-items:center;gap:6px}
+.mbtn::after{content:"";width:5px;height:5px;border-right:1.2px solid currentColor;border-bottom:1.2px solid currentColor;transform:rotate(45deg) translateY(-2px);opacity:.55}
+.mf.on .mbtn{border-color:var(--teal);color:var(--tealD);background:#0ea5a41a}
+.mbtn i{font-style:normal;font-size:11px;font-weight:600}
+.pop{position:absolute;z-index:20;top:34px;left:0;width:260px;max-width:80vw;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px -12px #11182759;border-radius:8px;padding:8px}
+.pop .in{width:100%}
+.list{max-height:260px;overflow:auto;margin:6px 0;display:flex;flex-direction:column}
+.list label{display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:4px;font-size:12.5px;cursor:pointer}
+.list label:hover{background:#1e3a8a0d}
+.list input{accent-color:var(--acc);margin:0}
+.list small{margin-left:auto;color:var(--muted);font-size:11px}
+.foot{display:flex;justify-content:space-between;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:22px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:#0ea5a41f;color:var(--tealD);font-size:11.5px;padding:2px 3px 2px 9px}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:13px;padding:0 4px}
+.muted{color:var(--muted);font-size:12px}
+.count{margin-left:auto;font-size:12px;color:var(--muted)}.count b{color:var(--fg)}
+.loadbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}
+details{position:relative}
+summary{list-style:none}summary::-webkit-details-marker{display:none}
+.dpop{position:absolute;right:0;top:34px;z-index:20;width:280px;max-height:360px;overflow:auto;background:#fff;border:1px solid var(--line);box-shadow:0 12px 32px -12px #11182759;border-radius:8px;padding:10px;display:grid;gap:8px}
+.dpop label{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
+.dpop h4{margin:0 0 4px;font-size:11.5px;color:var(--muted);font-weight:500}
+.dpop .r{display:flex;gap:6px}.dpop .r .btn{flex:1}
+.tw{border:1px solid var(--line);border-radius:8px;overflow:auto;height:calc(100vh - 150px);min-height:420px}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;z-index:2;background:var(--acc);color:#fff;text-align:left;font-weight:500;font-size:11.5px;padding:8px 10px;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{background:#25459e}
+th.sorted{background:var(--tealD)}
+th.asc::after{content:" ↑"}th.desc::after{content:" ↓"}
+td{padding:5px 10px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;background:var(--bg)}
+tbody tr:nth-child(even) td{background:#f5f7fc}
+tbody tr:hover td{background:#e3f6f5}
+.c0{position:sticky;left:0;z-index:1;border-right:1px solid var(--line)}
+th.c0{z-index:3;background:#172f74}
+td.c0{font-weight:500;color:var(--acc)}
+.num{text-align:right}
+td.amt{font-weight:600;color:var(--tealD)}
+.old{color:var(--red);font-weight:600}
+.ag{display:inline-block;font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px}
+.ag0{background:#dcfce7;color:#166534}.ag1{background:#dbeafe;color:#1e40af}.ag2{background:#fef3c7;color:#92400e}.ag3{background:#fee2e2;color:#991b1b}
+.state td{padding:28px;text-align:center;color:var(--muted);background:var(--bg)}
+.pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
+.pager .g{display:flex;gap:6px;align-items:center}
+.pager b{color:var(--fg);font-weight:500}
+.viz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.card{border:1px solid var(--line);border-top:3px solid var(--cc,#1e3a8a);border-radius:8px;padding:14px 16px}
+.card h3{margin:0;font-size:13px;font-weight:600}.card p{margin:2px 0 12px;font-size:12px;color:var(--muted)}
+.hb{display:grid;grid-template-columns:auto 1fr auto;gap:7px 12px;align-items:center;font-size:12px}
+.hb .t{height:10px;background:#eef0f4;border-radius:2px;overflow:hidden}.hb .f{height:100%;border-radius:2px}
+.hb .v{text-align:right;font-weight:500;white-space:nowrap}.hb .v small{color:var(--muted);margin-left:6px;font-weight:400}
+.mc{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:16px}
+.mc div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--muted)}
+.mc i{display:block;width:100%;max-width:46px;background:var(--teal);border-radius:2px 2px 0 0}
+.mc em{font-style:normal;color:var(--fg);margin-bottom:3px}
+.lock{min-height:100vh;display:grid;place-items:center;padding:16px}
+.lock form{width:min(360px,100%);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:10px;padding:22px;display:grid;gap:10px}
+.lock h1{font-size:18px}.lock .in{height:36px;font-size:14px}.lock .btn{height:36px}
+.err{color:var(--red);font-size:12px;min-height:16px}
+[hidden]{display:none!important}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi:nth-child(4){border-left:0}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{border-left:0!important}.count{margin-left:0;width:100%}.tw{height:70vh}}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <form id="lockform">
+    <h1>DN Item Ageing Register</h1>
+    <div class="muted">This dashboard is encrypted. Enter the password you were given.</div>
+    <input class="in" id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button class="btn pri" type="submit" id="unlock">Open dashboard</button>
+    <div class="err" id="lockerr"></div>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="head">
+    <div>
+      <h1>DN Item Ageing Register</h1>
+      <p class="sub">Submitted delivery notes with no inter-company reference, one row per item, from 1 Apr 2026. <span id="finding"></span></p>
+    </div>
+    <div class="meta">
+      <div>Reporting period<b id="period">—</b></div>
+      <div>Data refreshed<b id="asof">—</b></div>
+    </div>
+  </header>
+
+  <div class="loadbar">
+    <span>Months loaded:</span><span id="loaded" class="muted">—</span>
+    <div class="mf" data-f="load"><button class="mbtn" type="button">Load months</button>
+      <div class="pop" hidden><div class="list" id="loadlist"></div><div class="foot"><button class="btn" type="button" id="loadall">Select all</button><button class="btn pri" type="button" id="loadgo">Load</button></div></div></div>
+    <span class="muted" id="loadmsg"></span>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><span>Total amount</span><b id="k-amt">—</b><small>base_amount</small></div>
+    <div class="kpi"><span>Line items</span><b id="k-rows">—</b><small>Rows</small></div>
+    <div class="kpi"><span>Delivery notes</span><b id="k-dns">—</b><small>Distinct DNs</small></div>
+    <div class="kpi"><span>Customers</span><b id="k-cust">—</b><small>Distinct IDs</small></div>
+    <div class="kpi"><span>Total qty</span><b id="k-qty">—</b><small>qty</small></div>
+    <div class="kpi"><span>Amount over 180 days</span><b id="k-old">—</b><small id="k-oldp">&nbsp;</small></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:8px">
+    <div class="row">
+      <input class="in q" id="f-q" type="search" placeholder="Search all records: DN, customer, item, warehouse, address…">
+      <input class="in sm" id="f-dn" type="search" placeholder="DN number">
+      <input class="in sm" id="f-cust" type="search" placeholder="Customer ID or name">
+      <input class="in sm" id="f-item" type="search" placeholder="Item code or name">
+    </div>
+    <div class="row" id="multis">
+      <label class="date">From <input class="in" id="f-from" type="date"></label>
+      <label class="date">To <input class="in" id="f-to" type="date"></label>
+      <button class="link" type="button" id="clearall">Clear all filters</button>
+    </div>
+    <div class="row"><div class="chips" id="chips"></div><div class="count" id="count"></div></div>
+  </section>
+
+  <section>
+    <div class="bar" style="margin-bottom:6px">
+      <span class="muted" id="xmsg"></span>
+      <div class="row">
+        <details id="colvis"><summary class="btn" style="display:inline-flex;align-items:center">Columns</summary><div class="dpop" id="colpop"></div></details>
+        <details id="export"><summary class="btn pri" style="display:inline-flex;align-items:center">Export / Download</summary>
+          <div class="dpop">
+            <div><h4>Rows on this page</h4><div class="r"><button class="btn" data-x="page" data-f="xlsx">Excel</button><button class="btn" data-x="page" data-f="csv">CSV</button></div></div>
+            <div><h4>All filtered records</h4><div class="r"><button class="btn" data-x="filtered" data-f="xlsx">Excel</button><button class="btn" data-x="filtered" data-f="csv">CSV</button></div></div>
+            <div><h4>All loaded records</h4><div class="r"><button class="btn" data-x="all" data-f="xlsx">Excel</button><button class="btn" data-x="all" data-f="csv">CSV</button></div></div>
+            <div class="muted">Excel holds at most 1,048,575 rows; larger exports are cut there. Use CSV for more.</div>
+          </div></details>
+      </div>
+    </div>
+    <div class="tw" id="tw"><table><thead><tr id="thead"></tr></thead><tbody id="tbody"></tbody></table></div>
+    <div class="pager" style="margin-top:8px">
+      <div class="g">Rows per page <select class="in" id="lim" style="width:auto"><option>50</option><option selected>100</option><option>200</option><option>500</option></select></div>
+      <div class="g"><button class="btn" id="p-first">«</button><button class="btn" id="p-prev">‹ Prev</button><span id="p-info"></span><button class="btn" id="p-next">Next ›</button><button class="btn" id="p-last">»</button></div>
+    </div>
+  </section>
+
+  <section class="viz">
+    <div class="card"><h3>Amount by ageing bucket</h3><p>Share of the filtered amount in each age band.</p><div class="hb" id="bucketchart"></div></div>
+    <div class="card" style="--cc:#0ea5a4"><h3>Amount by creation month</h3><p>Filtered base_amount per month, ₹ crore.</p><div class="mc" id="monthchart"></div></div>
+  </section>
+</div>
+
+<script>
+{
+const COLS = ["name","creation_date","ageing_days","ageing_bucket","docstatus","customer","Custom_Customer_Site_Address","customer_name","set_warehouse","item_code","item_name","item_group","qty","uom","rate","total_weight","base_amount","customer_address","inter_company_reference","customer_group"];
+const NUM = new Set(["ageing_days","docstatus","qty","rate","total_weight","base_amount"]);
+const BUCKETS = ["0-30","30-60","60-90","90-120","120-180","180-275","275-365","More than 365"];
+const BCOL = {"0-30":"#22c55e","30-60":"#14b8a6","60-90":"#3b82f6","90-120":"#6366f1","120-180":"#f59e0b","180-275":"#f97316","275-365":"#ef4444","More than 365":"#b91c1c"};
+const BCLS = {"0-30":"ag0","30-60":"ag0","60-90":"ag1","90-120":"ag1","120-180":"ag2","180-275":"ag3","275-365":"ag3","More than 365":"ag3"};
+const MULTI = [["fy","Financial year"],["month","Month"],["set_warehouse","Warehouse"],["customer_group","Customer group"],["item_group","Item group"],["ageing_bucket","Ageing bucket"]];
+const $ = (id) => document.getElementById(id);
+const inr = new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const int = new Intl.NumberFormat("en-IN",{maximumFractionDigits:0});
+const dec = new Intl.NumberFormat("en-IN",{maximumFractionDigits:3});
+const crore = (v) => v >= 1e7 ? "₹" + (v/1e7).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2}) + " Cr" : v >= 1e5 ? "₹" + (v/1e5).toLocaleString("en-IN",{maximumFractionDigits:2}) + " L" : "₹" + int.format(v);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monLabel = (m) => MON[+m.slice(5,7)-1] + " " + m.slice(0,4);
+const dLabel = (d) => d ? d.slice(8,10) + " " + MON[+d.slice(5,7)-1] + " " + d.slice(0,4) : "";
+const fyOf = (d) => { const y = +d.slice(0,4), mo = +d.slice(5,7); const s = mo < 4 ? y-1 : y; return s + "-" + String((s+1)%100).padStart(2,"0"); };
+
+let KEY = null, MANI = null, SECRET = null;
+const store = {}; // month -> {cols, data}
+let D = null, N = 0;       // merged columns
+let idx = [];              // filtered row indexes
+const F = {q:"",dn:"",cust:"",item:"",from:"",to:"",multi:{}};
+let sort = {c:"creation_date",dir:-1}, page = 0, lim = 100, hidden = new Set();
+try { hidden = new Set(JSON.parse(localStorage.getItem("dn-hidden") || "[]")); } catch {}
+
+const hex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x,16)));
+async function deriveKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"}, base, {name:"AES-GCM",length:256}, false, ["decrypt"]);
+}
+async function decrypt(buf) {
+  const b = new Uint8Array(buf);
+  const plain = await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)}, KEY, b.slice(12));
+  const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(text);
+}
+
+$("lockform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("lockerr").textContent = ""; $("unlock").disabled = true; $("unlock").textContent = "Checking…";
+  try {
+    if (!MANI) MANI = await (await fetch("manifest.json", {cache:"no-store"})).json();
+    KEY = await deriveKey($("pw").value, hex(MANI.salt), MANI.iter);
+    SECRET = await decrypt(hex(MANI.check));
+  } catch (err) {
+    KEY = null;
+    $("lockerr").textContent = MANI ? "Wrong password." : "The data isn't published yet. Ask the owner to run the refresh.";
+    $("unlock").disabled = false; $("unlock").textContent = "Open dashboard"; return;
+  }
+  $("lock").hidden = true; $("app").hidden = false;
+  $("asof").textContent = new Date(SECRET.refreshed).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+  buildStatic();
+  const months = SECRET.months.map((m) => m.month).sort();
+  await loadMonths(months.slice(-3));
+});
+
+async function loadMonths(list) {
+  const todo = list.filter((m) => !store[m]);
+  let i = 0;
+  for (const m of todo) {
+    const meta = SECRET.months.find((x) => x.month === m);
+    $("loadmsg").textContent = "Loading " + monLabel(m) + " (" + (++i) + " of " + todo.length + ")…";
+    const buf = await (await fetch(meta.file, {cache:"no-store"})).arrayBuffer();
+    store[m] = await decrypt(buf);
+  }
+  for (const m of Object.keys(store)) if (!list.includes(m)) delete store[m];
+  $("loadmsg").textContent = "";
+  merge();
+}
+function merge() {
+  const ms = Object.keys(store).sort().reverse();
+  D = {}; for (const c of COLS) D[c] = [];
+  for (const m of ms) for (const c of COLS) { const a = store[m].data[c]; for (let i = 0; i < a.length; i++) D[c].push(a[i]); }
+  N = D.name.length;
+  D.month = D.creation_date.map((d) => d.slice(0,7));
+  D.fy = D.creation_date.map(fyOf);
+  const rows = Object.fromEntries(SECRET.months.map((m) => [m.month, m.rows]));
+  $("loaded").textContent = ms.length ? ms.slice().sort().map(monLabel).join(", ") + " · " + int.format(N) + " rows" : "none";
+  buildMultis(); apply();
+  void rows;
+}
+
+function buildStatic() {
+  $("thead").replaceChildren(...COLS.map((c, i) => {
+    const th = document.createElement("th"); th.textContent = c; th.dataset.c = c;
+    if (i === 0) th.classList.add("c0"); if (NUM.has(c)) th.classList.add("num");
+    th.onclick = () => { sort = {c, dir: sort.c === c ? -sort.dir : (NUM.has(c) || c === "creation_date" ? -1 : 1)}; page = 0; apply(); };
+    return th;
+  }));
+  $("colpop").replaceChildren(...COLS.map((c) => {
+    const l = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !hidden.has(c);
+    cb.onchange = () => { cb.checked ? hidden.delete(c) : hidden.add(c); try { localStorage.setItem("dn-hidden", JSON.stringify([...hidden])); } catch {} render(); };
+    l.append(cb, document.createTextNode(" " + c)); return l;
+  }));
+  const ll = $("loadlist");
+  ll.replaceChildren(...SECRET.months.slice().sort((a,b) => b.month.localeCompare(a.month)).map((m) => {
+    const l = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = m.month;
+    const s = document.createElement("small"); s.textContent = int.format(m.rows);
+    l.append(cb, document.createTextNode(monLabel(m.month)), s); return l;
+  }));
+  document.querySelector('.mf[data-f=load] .mbtn').addEventListener("click", () => {
+    ll.querySelectorAll("input").forEach((cb) => { cb.checked = !!store[cb.value]; });
+  });
+  $("loadall").onclick = () => ll.querySelectorAll("input").forEach((cb) => { cb.checked = true; });
+  $("loadgo").onclick = () => { const sel = [...ll.querySelectorAll("input:checked")].map((cb) => cb.value); closePops(); if (sel.length) loadMonths(sel); };
+}
+
+function buildMultis() {
+  document.querySelectorAll("#multis .mf").forEach((n) => n.remove());
+  const anchor = $("f-from").parentNode;
+  for (const [k, label] of MULTI) {
+    const counts = new Map();
+    for (let i = 0; i < N; i++) { const v = D[k][i]; if (v != null) counts.set(v, (counts.get(v) || 0) + 1); }
+    let vals = [...counts.keys()];
+    if (k === "ageing_bucket") vals = BUCKETS.filter((b) => counts.has(b));
+    else if (k === "month" || k === "fy") vals.sort().reverse();
+    else if (k === "set_warehouse") vals.sort((a,b) => counts.get(b) - counts.get(a));
+    else vals.sort();
+    const sel = F.multi[k] = (F.multi[k] || []).filter((v) => counts.has(v));
+    const mf = document.createElement("div"); mf.className = "mf" + (sel.length ? " on" : "");
+    const b = document.createElement("button"); b.className = "mbtn"; b.type = "button"; b.textContent = label + " ";
+    const n = document.createElement("i"); n.textContent = sel.length || ""; b.append(n);
+    const pop = document.createElement("div"); pop.className = "pop"; pop.hidden = true;
+    const s = document.createElement("input"); s.className = "in"; s.placeholder = "Search";
+    const list = document.createElement("div"); list.className = "list";
+    for (const v of vals) {
+      const l = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.value = v; cb.checked = sel.includes(v);
+      const sm = document.createElement("small"); sm.textContent = int.format(counts.get(v));
+      const t = k === "month" ? monLabel(v) : k === "fy" ? "FY " + v : v;
+      l.dataset.s = t.toLowerCase(); l.append(cb, document.createTextNode(t), sm); list.append(l);
+    }
+    s.oninput = () => { const q = s.value.toLowerCase(); list.querySelectorAll("label").forEach((l) => { l.hidden = q && !l.dataset.s.includes(q); }); };
+    const foot = document.createElement("div"); foot.className = "foot";
+    const c = document.createElement("button"); c.className = "btn"; c.type = "button"; c.textContent = "Clear";
+    const a = document.createElement("button"); a.className = "btn pri"; a.type = "button"; a.textContent = "Apply";
+    c.onclick = () => { F.multi[k] = []; closePops(); buildMultis(); page = 0; apply(); };
+    a.onclick = () => { F.multi[k] = [...list.querySelectorAll("input:checked")].map((x) => x.value); closePops(); buildMultis(); page = 0; apply(); };
+    foot.append(c, a); pop.append(s, list, foot); mf.append(b, pop);
+    b.onclick = (e) => { e.stopPropagation(); const o = pop.hidden; closePops(); pop.hidden = !o; if (o) s.focus(); };
+    pop.onclick = (e) => e.stopPropagation();
+    anchor.parentNode.insertBefore(mf, $("clearall"));
+  }
+  const lmf = document.querySelector('.mf[data-f=load]');
+  lmf.querySelector(".mbtn").onclick = (e) => { e.stopPropagation(); const p = lmf.querySelector(".pop"); const o = p.hidden; closePops(); p.hidden = !o; lmf.querySelectorAll(".list input").forEach((cb) => { cb.checked = !!store[cb.value]; }); };
+  lmf.querySelector(".pop").onclick = (e) => e.stopPropagation();
+}
+function closePops() { document.querySelectorAll(".pop").forEach((p) => { p.hidden = true; }); document.querySelectorAll("details[open]").forEach((d) => { d.open = false; }); }
+document.addEventListener("click", closePops);
+document.querySelectorAll("details").forEach((d) => d.addEventListener("click", (e) => e.stopPropagation()));
+
+for (const [id, k] of [["f-q","q"],["f-dn","dn"],["f-cust","cust"],["f-item","item"]]) {
+  let t; $(id).addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { F[k] = $(id).value.trim().toLowerCase(); page = 0; apply(); }, 300); });
+}
+for (const [id, k] of [["f-from","from"],["f-to","to"]]) $(id).addEventListener("change", () => { F[k] = $(id).value; page = 0; apply(); });
+$("clearall").onclick = () => { Object.assign(F, {q:"",dn:"",cust:"",item:"",from:"",to:"",multi:{}}); for (const id of ["f-q","f-dn","f-cust","f-item","f-from","f-to"]) $(id).value = ""; buildMultis(); page = 0; apply(); };
+$("lim").onchange = () => { lim = +$("lim").value; page = 0; render(); };
+
+const has = (v, q) => v != null && String(v).toLowerCase().includes(q);
+function apply() {
+  if (!D) return;
+  const ms = Object.entries(F.multi).filter(([,v]) => v.length).map(([k,v]) => [D[k], new Set(v)]);
+  const SEARCH = ["name","customer","customer_name","Custom_Customer_Site_Address","set_warehouse","item_code","item_name","item_group","customer_address","customer_group"];
+  const out = [];
+  for (let i = 0; i < N; i++) {
+    let ok = true;
+    for (const [col, set] of ms) if (!set.has(col[i])) { ok = false; break; }
+    if (!ok) continue;
+    const d = D.creation_date[i];
+    if (F.from && d < F.from) continue;
+    if (F.to && d > F.to) continue;
+    if (F.dn && !has(D.name[i], F.dn)) continue;
+    if (F.cust && !has(D.customer[i], F.cust) && !has(D.customer_name[i], F.cust)) continue;
+    if (F.item && !has(D.item_code[i], F.item) && !has(D.item_name[i], F.item)) continue;
+    if (F.q && !SEARCH.some((c) => has(D[c][i], F.q))) continue;
+    out.push(i);
+  }
+  const col = D[sort.c], dir = sort.dir, num = NUM.has(sort.c);
+  out.sort((a, b) => {
+    const x = col[a], y = col[b];
+    if (x == null) return y == null ? 0 : 1; if (y == null) return -1;
+    return (num ? x - y : (x < y ? -1 : x > y ? 1 : 0)) * dir || (D.name[a] < D.name[b] ? 1 : -1);
+  });
+  idx = out;
+  summary(); chips(); render(); charts();
+}
+
+function summary() {
+  let amt = 0, qty = 0, old = 0; const dns = new Set(), cus = new Set();
+  for (const i of idx) { const a = D.base_amount[i] || 0; amt += a; qty += D.qty[i] || 0; if (D.ageing_days[i] > 180) old += a; dns.add(D.name[i]); cus.add(D.customer[i]); }
+  $("k-amt").textContent = crore(amt); $("k-amt").title = "₹" + inr.format(amt);
+  $("k-rows").textContent = int.format(idx.length);
+  $("k-dns").textContent = int.format(dns.size);
+  $("k-cust").textContent = int.format(cus.size);
+  $("k-qty").textContent = int.format(Math.round(qty));
+  $("k-old").textContent = crore(old); $("k-old").title = "₹" + inr.format(old);
+  $("k-oldp").textContent = amt ? (old/amt*100).toFixed(1) + "% of total amount" : " ";
+  $("finding").textContent = amt ? "In this view, " + Math.round(old/amt*100) + "% of the amount is more than 180 days old." : "";
+  const c = $("count"); c.replaceChildren();
+  const b1 = document.createElement("b"); b1.textContent = int.format(idx.length); const b2 = document.createElement("b"); b2.textContent = int.format(dns.size);
+  c.append(b1, " line items in ", b2, " delivery notes match");
+  const ds = idx.length ? [D.creation_date[idx.reduce((a,i) => D.creation_date[i] < D.creation_date[a] ? i : a, idx[0])], D.creation_date[idx.reduce((a,i) => D.creation_date[i] > D.creation_date[a] ? i : a, idx[0])]] : null;
+  $("period").textContent = ds ? dLabel(ds[0]) + " – " + dLabel(ds[1]) : "—";
+}
+function chips() {
+  const el = $("chips"); el.replaceChildren();
+  const add = (t, clr) => { const s = document.createElement("span"); s.className = "chip"; s.append(t); const b = document.createElement("button"); b.textContent = "×"; b.onclick = () => { clr(); buildMultis(); page = 0; apply(); }; s.append(b); el.append(s); };
+  for (const [k,l,id] of [["q","Search","f-q"],["dn","DN","f-dn"],["cust","Customer","f-cust"],["item","Item","f-item"]]) if (F[k]) add(l + ": " + F[k], () => { F[k] = ""; $(id).value = ""; });
+  if (F.from) add("From " + dLabel(F.from), () => { F.from = ""; $("f-from").value = ""; });
+  if (F.to) add("To " + dLabel(F.to), () => { F.to = ""; $("f-to").value = ""; });
+  for (const [k,l] of MULTI) { const v = F.multi[k] || []; if (v.length) add(l + ": " + (v.length > 3 ? v.slice(0,3).join(", ") + " +" + (v.length-3) : v.join(", ")), () => { F.multi[k] = []; }); }
+  if (!el.children.length) { const s = document.createElement("span"); s.className = "muted"; s.textContent = "No filters applied"; el.append(s); }
+}
+function cell(c, v) {
+  if (v == null || v === "") return "";
+  if (c === "creation_date") return dLabel(v);
+  if (c === "base_amount" || c === "rate") return inr.format(v);
+  if (c === "qty" || c === "total_weight") return dec.format(v);
+  if (NUM.has(c)) return int.format(v);
+  return String(v);
+}
+function render() {
+  document.querySelectorAll("#thead th").forEach((th) => {
+    th.hidden = hidden.has(th.dataset.c);
+    th.classList.toggle("sorted", th.dataset.c === sort.c); th.classList.toggle("asc", th.dataset.c === sort.c && sort.dir > 0); th.classList.toggle("desc", th.dataset.c === sort.c && sort.dir < 0);
+  });
+  const tb = $("tbody"); tb.replaceChildren();
+  const pages = Math.max(1, Math.ceil(idx.length / lim)); page = Math.min(page, pages - 1);
+  if (!idx.length) { const tr = document.createElement("tr"); tr.className = "state"; const td = document.createElement("td"); td.colSpan = COLS.length; td.textContent = D ? "No records match these filters." : "Loading…"; tr.append(td); tb.append(tr); }
+  const frag = document.createDocumentFragment();
+  for (const i of idx.slice(page * lim, page * lim + lim)) {
+    const tr = document.createElement("tr");
+    COLS.forEach((c, ci) => {
+      if (hidden.has(c)) return;
+      const td = document.createElement("td"); const v = D[c][i];
+      if (ci === 0) td.className = "c0"; if (NUM.has(c)) td.classList.add("num");
+      if (c === "base_amount") td.classList.add("amt");
+      if (c === "ageing_bucket" && v) { const s = document.createElement("span"); s.className = "ag " + (BCLS[v] || "ag1"); s.textContent = v; td.append(s); }
+      else { td.textContent = cell(c, v); if (c === "ageing_days" && v > 180) td.classList.add("old"); if (v != null && String(v).length > 34) td.title = v; }
+      tr.append(td);
+    });
+    frag.append(tr);
+  }
+  tb.append(frag);
+  $("p-info").textContent = idx.length ? int.format(page*lim + 1) + "–" + int.format(Math.min(idx.length, page*lim + lim)) + " of " + int.format(idx.length) : "0";
+  $("p-first").disabled = $("p-prev").disabled = page === 0;
+  $("p-next").disabled = $("p-last").disabled = page >= pages - 1;
+  $("p-first").onclick = () => { page = 0; render(); }; $("p-prev").onclick = () => { page--; render(); };
+  $("p-next").onclick = () => { page++; render(); }; $("p-last").onclick = () => { page = pages - 1; render(); };
+  $("tw").scrollTop = 0;
+}
+function charts() {
+  const by = {}; let tot = 0; const bm = {};
+  for (const i of idx) { const a = D.base_amount[i] || 0; by[D.ageing_bucket[i]] = (by[D.ageing_bucket[i]] || 0) + a; tot += a; bm[D.month[i]] = (bm[D.month[i]] || 0) + a; }
+  const max = Math.max(1, ...Object.values(by));
+  const hb = $("bucketchart"); hb.replaceChildren();
+  for (const b of BUCKETS) {
+    const v = by[b] || 0;
+    const l = document.createElement("div"); l.className = "muted"; l.textContent = b === "More than 365" ? "365+ days" : b + " days";
+    const t = document.createElement("div"); t.className = "t"; const f = document.createElement("div"); f.className = "f"; f.style.width = (v/max*100) + "%"; f.style.background = BCOL[b]; t.title = b + ": ₹" + inr.format(v); t.append(f);
+    const val = document.createElement("div"); val.className = "v"; val.textContent = crore(v); const sm = document.createElement("small"); sm.textContent = tot ? Math.round(v/tot*100) + "%" : "0%"; val.append(sm);
+    hb.append(l, t, val);
+  }
+  const mc = $("monthchart"); mc.replaceChildren();
+  const ms = Object.keys(bm).sort(); const mmax = Math.max(1, ...Object.values(bm));
+  for (const m of ms) {
+    const d = document.createElement("div"); d.title = monLabel(m) + ": ₹" + inr.format(bm[m]);
+    const e = document.createElement("em"); e.textContent = (bm[m]/1e7).toFixed(1);
+    const bar = document.createElement("i"); bar.style.height = (bm[m]/mmax*80) + "%";
+    d.append(e, bar, document.createTextNode(MON[+m.slice(5,7)-1])); mc.append(d);
+  }
+  if (!ms.length) mc.textContent = "No data for these filters.";
+}
+
+// ----- export -----
+function rowsFor(kind) { return kind === "page" ? idx.slice(page*lim, page*lim + lim) : kind === "filtered" ? idx : [...Array(N).keys()]; }
+function toCSV(list) {
+  const esc = (v) => { if (v == null) return ""; const s = String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; };
+  const parts = ["﻿" + COLS.join(",") + "\r\n"];
+  for (let k = 0; k < list.length; k += 5000) parts.push(list.slice(k, k + 5000).map((i) => COLS.map((c) => esc(D[c][i])).join(",")).join("\r\n") + "\r\n");
+  return new Blob(parts, {type:"text/csv"});
+}
+const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  for (const [name, chunks] of files) {
+    const nb = enc.encode(name); const datas = chunks.map((s) => enc.encode(s)); let crc = 0xFFFFFFFF, len = 0;
+    for (const d of datas) { for (let i = 0; i < d.length; i++) crc = crcT[(crc ^ d[i]) & 0xFF] ^ (crc >>> 8); len += d.length; }
+    crc = (crc ^ 0xFFFFFFFF) >>> 0;
+    const h = new DataView(new ArrayBuffer(30)); h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint32(14,crc,true); h.setUint32(18,len,true); h.setUint32(22,len,true); h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer), nb, ...datas);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint32(16,crc,true); c.setUint32(20,len,true); c.setUint32(24,len,true); c.setUint16(28,nb.length,true); c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer), nb); off += 30 + nb.length + len;
+  }
+  const cs = cen.reduce((s,a) => s + a.length, 0);
+  const e = new DataView(new ArrayBuffer(22)); e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,cs,true); e.setUint32(16,off,true);
+  return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function toXLSX(list) {
+  list = list.slice(0, 1048575);
+  const x = (s) => String(s).replace(/[&<>"]/g, (ch) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+  const L = COLS.map((_, i) => { let s = "", n = i + 1; while (n) { const m = (n-1) % 26; s = String.fromCharCode(65+m) + s; n = Math.floor((n-1)/26); } return s; });
+  const cellX = (v, ref, st) => v == null || v === "" ? "" : typeof v === "number" && isFinite(v) ? '<c r="'+ref+'"><v>'+v+'</v></c>' : '<c r="'+ref+'" t="inlineStr"'+(st?' s="1"':'')+'><is><t xml:space="preserve">'+x(v)+'</t></is></c>';
+  const chunks = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData><row r="1">' + COLS.map((c,i) => cellX(c, L[i]+"1", true)).join("") + "</row>"];
+  for (let k = 0; k < list.length; k += 5000) chunks.push(list.slice(k, k+5000).map((ri, j) => { const n = k + j + 2; return '<row r="'+n+'">' + COLS.map((c,i) => cellX(D[c][ri], L[i]+n)).join("") + "</row>"; }).join(""));
+  chunks.push("</sheetData></worksheet>");
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zip([
+    ["[Content_Types].xml", [X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>']],
+    ["_rels/.rels", [X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>']],
+    ["xl/workbook.xml", [X+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="DN Items" sheetId="1" r:id="rId1"/></sheets></workbook>']],
+    ["xl/_rels/workbook.xml.rels", [X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>']],
+    ["xl/styles.xml", [X+'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf/><xf fontId="1" applyFont="1"/></cellXfs></styleSheet>']],
+    ["xl/worksheets/sheet1.xml", chunks]
+  ]);
+}
+document.querySelectorAll("[data-x]").forEach((b) => b.addEventListener("click", () => {
+  closePops();
+  const kind = b.dataset.x, fmt = b.dataset.f, list = rowsFor(kind);
+  if (!list.length) { $("xmsg").textContent = "Nothing to export."; return; }
+  $("xmsg").textContent = "Preparing " + int.format(list.length) + " rows…";
+  setTimeout(() => {
+    const blob = fmt === "csv" ? toCSV(list) : toXLSX(list);
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "DN item register " + kind + " " + new Date().toISOString().slice(0,10) + "." + fmt;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("xmsg").textContent = "Downloaded " + int.format(Math.min(list.length, fmt === "xlsx" ? 1048575 : Infinity)) + " rows.";
+  }, 30);
+}));
+}
+</script>
+</body>
+</html>
