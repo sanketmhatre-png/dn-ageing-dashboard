@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>DN Item Ageing Register</title>
+<title>GIT Dashboard</title>
 <style>
 :root{--bg:#fff;--panel:#f7f8fb;--fg:#111827;--muted:#6b7280;--line:#e5e7eb;--acc:#1e3a8a;--teal:#0ea5a4;--tealD:#0f766e;--red:#dc2626}
 *{box-sizing:border-box;min-width:0}
@@ -15,8 +15,9 @@ h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0}
 .sub{margin:3px 0 0;color:var(--muted);font-size:12.5px}
 .meta{display:flex;gap:24px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .meta b{display:block;color:var(--fg);font-weight:500;font-size:12.5px;margin-top:1px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.kpi{padding:9px 14px;border-left:1px solid var(--line);border-top:3px solid var(--kc)}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 1px 3px -1px #11182710}
+.kpi{padding:9px 14px;border-left:1px solid var(--line);border-top:3px solid var(--kc);transition:background .15s,box-shadow .15s;position:relative}
+.kpi:hover{background:#fafbff;box-shadow:inset 0 -2px 0 var(--kc)}
 .kpi:first-child{border-left:0}
 .kpi:nth-child(1){--kc:#1e3a8a}.kpi:nth-child(2){--kc:#0ea5a4}.kpi:nth-child(3){--kc:#7c3aed}.kpi:nth-child(4){--kc:#0284c7}.kpi:nth-child(5){--kc:#d97706}.kpi:nth-child(6){--kc:#dc2626}
 .kpi span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -27,10 +28,15 @@ h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0}
 .in:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px #1e3a8a14}
 .q{flex:1 1 260px}.sm{flex:0 1 150px}
 .date{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}.date .in{width:136px}
-.btn,.mbtn{cursor:pointer}
-.btn:hover,.mbtn:hover{border-color:#9ca3af}
+.btn,.mbtn{cursor:pointer;transition:border-color .12s,background .12s,box-shadow .12s,transform .06s}
+.btn:hover,.mbtn:hover{border-color:#9ca3af;box-shadow:0 1px 4px -1px #11182722}
+.btn:active,.mbtn:active{transform:translateY(1px)}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500}
+.btn.pri:hover{background:#25459e;box-shadow:0 2px 8px -2px #1e3a8a66}
 .btn:disabled{opacity:.4;cursor:default}
+.card{transition:box-shadow .15s,transform .1s}
+.card:hover{box-shadow:0 8px 24px -12px #11182733;transform:translateY(-1px)}
+tbody tr{transition:background .08s}
 .link{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit;font-size:12.5px}
 .mf{position:relative}
 .mbtn{display:flex;align-items:center;gap:6px}
@@ -58,22 +64,26 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}
 .dpop label{display:flex;gap:8px;align-items:center;font-size:12.5px;cursor:pointer}
 .dpop h4{margin:0 0 4px;font-size:11.5px;color:var(--muted);font-weight:500}
 .dpop .r{display:flex;gap:6px}.dpop .r .btn{flex:1}
-.tw{border:1px solid var(--line);border-radius:8px;overflow:auto;height:calc(100vh - 150px);min-height:420px}
+.tw{border:1px solid var(--line);border-radius:8px;overflow:auto;height:calc(100vh - 150px);min-height:420px;position:relative;box-shadow:0 1px 2px #11182708}
 table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:12px;font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;z-index:2;background:var(--acc);color:#fff;text-align:left;font-weight:500;font-size:11.5px;padding:8px 10px;white-space:nowrap;cursor:pointer;user-select:none}
-th:hover{background:#25459e}
-th.sorted{background:var(--tealD)}
-th.asc::after{content:" ↑"}th.desc::after{content:" ↓"}
-td{padding:5px 10px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;background:var(--bg)}
+th{position:sticky;top:0;z-index:2;background:linear-gradient(180deg,#24418f,var(--acc));color:#fff;text-align:left;font-weight:500;font-size:11.5px;padding:8px 10px;white-space:nowrap;cursor:pointer;user-select:none;transition:background .12s;box-shadow:0 1px 0 #ffffff14 inset,0 2px 6px -2px #11182766}
+th:hover{background:linear-gradient(180deg,#2d4ea3,#25459e)}
+th.sorted{background:linear-gradient(180deg,#128079,var(--tealD))}
+th .sort-ic{display:inline-block;width:9px;margin-left:5px;opacity:.45;font-size:9px;vertical-align:1px}
+th.sorted .sort-ic{opacity:1}
+th.asc .sort-ic::before{content:"▲"}th.desc .sort-ic::before{content:"▼"}
+th:not(.sorted) .sort-ic::before{content:"▲▼";letter-spacing:-3px;font-size:7px}
+td{padding:5px 10px;white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis;background:var(--bg);transition:background .1s}
 tbody tr:nth-child(even) td{background:#f5f7fc}
 tbody tr:hover td{background:#e3f6f5}
 .c0{position:sticky;left:0;z-index:1;border-right:1px solid var(--line)}
-th.c0{z-index:3;background:#172f74}
+th.c0{z-index:3;background:linear-gradient(180deg,#1c3680,#172f74)}
 td.c0{font-weight:500;color:var(--acc)}
 .num{text-align:right}
 td.amt{font-weight:600;color:var(--tealD)}
 .old{color:var(--red);font-weight:600}
-.ag{display:inline-block;font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px}
+.ag{display:inline-block;font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;transition:transform .1s}
+tr:hover .ag{transform:scale(1.04)}
 .ag0{background:#dcfce7;color:#166534}.ag1{background:#dbeafe;color:#1e40af}.ag2{background:#fef3c7;color:#92400e}.ag3{background:#fee2e2;color:#991b1b}
 .state td{padding:28px;text-align:center;color:var(--muted);background:var(--bg)}
 .pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}
@@ -101,7 +111,7 @@ td.amt{font-weight:600;color:var(--tealD)}
 <body>
 <div class="lock" id="lock">
   <div style="width:min(360px,100%);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:10px;padding:22px;display:grid;gap:10px">
-    <h1 style="font-size:18px">DN Item Ageing Register</h1>
+    <h1 style="font-size:18px">GIT Dashboard</h1>
     <div class="muted" id="lockmsg">Loading…</div>
   </div>
 </div>
@@ -109,8 +119,8 @@ td.amt{font-weight:600;color:var(--tealD)}
 <div class="wrap" id="app" hidden>
   <header class="head">
     <div>
-      <h1>DN Item Ageing Register</h1>
-      <p class="sub">Submitted delivery notes with no inter-company reference, one row per item, from 1 Apr 2026. <span id="finding"></span></p>
+      <h1>GIT Dashboard</h1>
+      <p class="sub">Goods in transit — submitted delivery notes with no inter-company reference, one row per item, from 1 Apr 2026. <span id="finding"></span></p>
     </div>
     <div class="meta">
       <div>Reporting period<b id="period">—</b></div>
@@ -250,7 +260,9 @@ function merge() {
 
 function buildStatic() {
   $("thead").replaceChildren(...COLS.map((c, i) => {
-    const th = document.createElement("th"); th.textContent = c; th.dataset.c = c;
+    const th = document.createElement("th"); th.dataset.c = c; th.title = "Click to sort by " + c;
+    th.append(document.createTextNode(c));
+    const ic = document.createElement("i"); ic.className = "sort-ic"; th.append(ic);
     if (i === 0) th.classList.add("c0"); if (NUM.has(c)) th.classList.add("num");
     th.onclick = () => { sort = {c, dir: sort.c === c ? -sort.dir : (NUM.has(c) || c === "creation_date" ? -1 : 1)}; page = 0; apply(); };
     return th;
