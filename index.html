@@ -26,15 +26,23 @@ h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:1px 0 0;color:#ff
 .filterbar{margin:0 max(2vw,20px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .ftag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--acc);letter-spacing:.04em}
 .wrap>.loadbar,.wrap>section{margin-left:max(2vw,20px);margin-right:max(2vw,20px)}
-.kpis{margin:0 max(2vw,20px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.kpi{padding:12px 14px;border:1px solid var(--line);border-top:3px solid var(--kc);border-radius:10px;transition:transform .12s,box-shadow .15s;position:relative;background:#fff;box-shadow:0 1px 2px -1px #11182714}
-.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.kpi-label{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em}
-.kpi-icon{width:28px;height:28px;border-radius:8px;background:var(--kt);color:var(--kc);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
-.kpi:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px var(--kc)}
-.kpi:nth-child(1){--kc:#1e3a8a;--kt:#eef2ff}.kpi:nth-child(2){--kc:#0ea5a4;--kt:#ecfeff}.kpi:nth-child(3){--kc:#7c3aed;--kt:#f5f3ff}.kpi:nth-child(4){--kc:#0284c7;--kt:#eff9ff}.kpi:nth-child(5){--kc:#d97706;--kt:#fffbeb}.kpi:nth-child(6){--kc:#dc2626;--kt:#fef2f2}
-.kpi b{display:block;font-size:21px;font-weight:700;color:var(--fg);margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
+.kpis{margin:0 max(2vw,20px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{padding:16px 18px;border:1px solid var(--kb,var(--line));border-radius:14px;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;background:linear-gradient(150deg,#fff 50%,var(--kt) 145%);box-shadow:0 2px 6px -2px #11182714,0 1px 2px #11182708}
+.kpi::after{content:attr(data-ic);position:absolute;right:-8px;bottom:-18px;font-size:68px;line-height:1;color:var(--kc);opacity:.07;pointer-events:none;transform:rotate(-8deg)}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.kpi-label{display:block;font-size:11px;color:var(--kc);font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.kpi-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--kc),var(--kd));color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none;box-shadow:0 5px 12px -4px var(--kc)}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 16px 30px -14px var(--kc)}
+.kpi:nth-child(1){--kc:#1e3a8a;--kd:#172554;--kt:#dbe4ff;--kb:#c7d2fe}
+.kpi:nth-child(2){--kc:#0d9488;--kd:#0f766e;--kt:#ccfbf1;--kb:#99f6e4}
+.kpi:nth-child(3){--kc:#7c3aed;--kd:#5b21b6;--kt:#ede9fe;--kb:#ddd6fe}
+.kpi:nth-child(4){--kc:#0284c7;--kd:#075985;--kt:#dff4ff;--kb:#bae6fd}
+.kpi:nth-child(5){--kc:#d97706;--kd:#92400e;--kt:#fef3c7;--kb:#fde68a}
+.kpi:nth-child(6){--kc:#dc2626;--kd:#991b1b;--kt:#fee2e2;--kb:#fecaca}
+.kpi b{display:block;font-size:26px;font-weight:800;letter-spacing:-.01em;color:#0f172a;margin-top:14px;font-variant-numeric:tabular-nums;white-space:nowrap;position:relative;z-index:1}
+.kpi:nth-child(6) b{color:var(--kc)}
+.kpi small{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:9px;padding-top:9px;border-top:1px solid var(--kb,var(--line));position:relative;z-index:1}
+.kpi small::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--kc);flex:none}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .in,.btn,.mbtn{height:32px;border:1.5px solid #c7cedb;border-radius:7px;background:var(--bg);color:var(--fg);padding:0 10px;font:inherit;font-size:12.5px}
 .in{background:#fbfcfe}
@@ -165,12 +173,12 @@ tr:hover .ag{transform:scale(1.04)}
   </div>
 
   <section class="kpis">
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Total amount</span><span class="kpi-icon">₹</span></div><b id="k-amt">—</b><small>base_amount</small></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Line items</span><span class="kpi-icon">▤</span></div><b id="k-rows">—</b><small>Rows</small></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Delivery notes</span><span class="kpi-icon">▣</span></div><b id="k-dns">—</b><small>Distinct DNs</small></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Customers</span><span class="kpi-icon">◉</span></div><b id="k-cust">—</b><small>Distinct IDs</small></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Total qty</span><span class="kpi-icon">◫</span></div><b id="k-qty">—</b><small>qty</small></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Amount over 180 days</span><span class="kpi-icon">⚠</span></div><b id="k-old">—</b><small id="k-oldp">&nbsp;</small></div>
+    <div class="kpi" data-ic="₹"><div class="kpi-top"><span class="kpi-label">Total amount</span><span class="kpi-icon">₹</span></div><b id="k-amt">—</b><small>base_amount</small></div>
+    <div class="kpi" data-ic="▤"><div class="kpi-top"><span class="kpi-label">Line items</span><span class="kpi-icon">▤</span></div><b id="k-rows">—</b><small>Rows</small></div>
+    <div class="kpi" data-ic="▣"><div class="kpi-top"><span class="kpi-label">Delivery notes</span><span class="kpi-icon">▣</span></div><b id="k-dns">—</b><small>Distinct DNs</small></div>
+    <div class="kpi" data-ic="◉"><div class="kpi-top"><span class="kpi-label">Customers</span><span class="kpi-icon">◉</span></div><b id="k-cust">—</b><small>Distinct IDs</small></div>
+    <div class="kpi" data-ic="◫"><div class="kpi-top"><span class="kpi-label">Total qty</span><span class="kpi-icon">◫</span></div><b id="k-qty">—</b><small>qty</small></div>
+    <div class="kpi" data-ic="⚠"><div class="kpi-top"><span class="kpi-label">Amount over 180 days</span><span class="kpi-icon">⚠</span></div><b id="k-old">—</b><small id="k-oldp">&nbsp;</small></div>
   </section>
 
   <div class="filterbar">
