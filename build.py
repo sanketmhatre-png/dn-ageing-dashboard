@@ -1,17 +1,17 @@
-"""Pull the DN item-wise register from Metabase month by month, encrypt it, and write the static site to _site/.
+"""Pull the DN item-wise register from Metabase month by month and write the static site to _site/.
 
-Needs env vars: METABASE_URL, METABASE_USER, METABASE_PASSWORD, DASHBOARD_PASSWORD.
+Internal dashboard: data is published plain (gzip-compressed JSON), not encrypted.
+The page is marked noindex/nofollow so it isn't searchable, but the URL itself is not secret -
+treat it like any other "unlisted" internal link.
+
+Needs env vars: METABASE_URL, METABASE_USER, METABASE_PASSWORD.
 """
 import csv, datetime as dt, gzip, io, json, os, shutil, sys
 import requests
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
-from cryptography.hazmat.primitives import hashes
 
 MB = os.environ.get("METABASE_URL", "https://metabase-lighthouse.solarsquare.in").rstrip("/")
 DB_ID = 9
 START = dt.date(2026, 4, 1)
-ITER = 250000
 OUT = "_site"
 
 COLS = ["name", "creation_date", "ageing_days", "ageing_bucket", "docstatus", "customer", "Custom_Customer_Site_Address",
@@ -67,20 +67,13 @@ def fetch_month(s, start, end):
     return data, len(body)
 
 
-def key_for(password, salt):
-    return PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=ITER).derive(password.encode())
-
-
-def encrypt(key, obj):
+def write_gz(path, obj):
     raw = gzip.compress(json.dumps(obj, separators=(",", ":")).encode(), 6)
-    nonce = os.urandom(12)
-    return nonce + AESGCM(key).encrypt(nonce, raw, None)
+    with open(path, "wb") as f:
+        f.write(raw)
 
 
 def main():
-    password = os.environ["DASHBOARD_PASSWORD"]
-    salt = os.urandom(16)
-    key = key_for(password, salt)
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT + "/data")
@@ -98,15 +91,14 @@ def main():
         tag = m.strftime("%Y-%m")
         print(f"{tag}: {n} rows", flush=True)
         if n:
-            with open(f"{OUT}/data/{tag}.bin", "wb") as f:
-                f.write(encrypt(key, {"cols": COLS, "data": data}))
-            months.append({"month": tag, "rows": n, "file": f"data/{tag}.bin"})
+            write_gz(f"{OUT}/data/{tag}.json.gz", {"cols": COLS, "data": data})
+            months.append({"month": tag, "rows": n, "file": f"data/{tag}.json.gz"})
             summary.append({"month": tag, "rows": n, "amount": sum(x or 0 for x in data["base_amount"]),
                             "dns": len(set(data["name"]))})
         m = nxt
 
-    secret = {"months": months, "summary": summary, "refreshed": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")}
-    manifest = {"v": 1, "iter": ITER, "salt": salt.hex(), "check": encrypt(key, secret).hex()}
+    manifest = {"v": 2, "months": months, "summary": summary,
+                "refreshed": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes")}
     with open(OUT + "/manifest.json", "w") as f:
         json.dump(manifest, f)
     print("Done:", sum(x["rows"] for x in months), "rows in", len(months), "months")

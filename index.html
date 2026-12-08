@@ -100,13 +100,10 @@ td.amt{font-weight:600;color:var(--tealD)}
 </head>
 <body>
 <div class="lock" id="lock">
-  <form id="lockform">
-    <h1>DN Item Ageing Register</h1>
-    <div class="muted">This dashboard is encrypted. Enter the password you were given.</div>
-    <input class="in" id="pw" type="password" autocomplete="current-password" placeholder="Password" required>
-    <button class="btn pri" type="submit" id="unlock">Open dashboard</button>
-    <div class="err" id="lockerr"></div>
-  </form>
+  <div style="width:min(360px,100%);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:10px;padding:22px;display:grid;gap:10px">
+    <h1 style="font-size:18px">DN Item Ageing Register</h1>
+    <div class="muted" id="lockmsg">Loading…</div>
+  </div>
 </div>
 
 <div class="wrap" id="app" hidden>
@@ -197,7 +194,7 @@ const monLabel = (m) => MON[+m.slice(5,7)-1] + " " + m.slice(0,4);
 const dLabel = (d) => d ? d.slice(8,10) + " " + MON[+d.slice(5,7)-1] + " " + d.slice(0,4) : "";
 const fyOf = (d) => { const y = +d.slice(0,4), mo = +d.slice(5,7); const s = mo < 4 ? y-1 : y; return s + "-" + String((s+1)%100).padStart(2,"0"); };
 
-let KEY = null, MANI = null, SECRET = null;
+let SECRET = null;
 const store = {}; // month -> {cols, data}
 let D = null, N = 0;       // merged columns
 let idx = [];              // filtered row indexes
@@ -205,36 +202,25 @@ const F = {q:"",dn:"",cust:"",item:"",from:"",to:"",multi:{}};
 let sort = {c:"creation_date",dir:-1}, page = 0, lim = 100, hidden = new Set();
 try { hidden = new Set(JSON.parse(localStorage.getItem("dn-hidden") || "[]")); } catch {}
 
-const hex = (h) => new Uint8Array(h.match(/../g).map((x) => parseInt(x,16)));
-async function deriveKey(pw, salt, iter) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:iter,hash:"SHA-256"}, base, {name:"AES-GCM",length:256}, false, ["decrypt"]);
-}
-async function decrypt(buf) {
-  const b = new Uint8Array(buf);
-  const plain = await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(0,12)}, KEY, b.slice(12));
-  const text = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+async function decompress(buf) {
+  const text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
   return JSON.parse(text);
 }
 
-$("lockform").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  $("lockerr").textContent = ""; $("unlock").disabled = true; $("unlock").textContent = "Checking…";
+async function boot() {
   try {
-    if (!MANI) MANI = await (await fetch("manifest.json", {cache:"no-store"})).json();
-    KEY = await deriveKey($("pw").value, hex(MANI.salt), MANI.iter);
-    SECRET = await decrypt(hex(MANI.check));
+    SECRET = await (await fetch("manifest.json", {cache:"no-store"})).json();
   } catch (err) {
-    KEY = null;
-    $("lockerr").textContent = MANI ? "Wrong password." : "The data isn't published yet. Ask the owner to run the refresh.";
-    $("unlock").disabled = false; $("unlock").textContent = "Open dashboard"; return;
+    $("lockmsg").textContent = "The data isn't published yet. Ask the owner to run the refresh.";
+    return;
   }
   $("lock").hidden = true; $("app").hidden = false;
   $("asof").textContent = new Date(SECRET.refreshed).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
   buildStatic();
   const months = SECRET.months.map((m) => m.month).sort();
   await loadMonths(months.slice(-3));
-});
+}
+boot();
 
 async function loadMonths(list) {
   const todo = list.filter((m) => !store[m]);
@@ -243,7 +229,7 @@ async function loadMonths(list) {
     const meta = SECRET.months.find((x) => x.month === m);
     $("loadmsg").textContent = "Loading " + monLabel(m) + " (" + (++i) + " of " + todo.length + ")…";
     const buf = await (await fetch(meta.file, {cache:"no-store"})).arrayBuffer();
-    store[m] = await decrypt(buf);
+    store[m] = await decompress(buf);
   }
   for (const m of Object.keys(store)) if (!list.includes(m)) delete store[m];
   $("loadmsg").textContent = "";
