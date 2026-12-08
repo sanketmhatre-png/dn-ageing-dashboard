@@ -9,20 +9,32 @@
 :root{--bg:#fff;--panel:#f7f8fb;--fg:#111827;--muted:#6b7280;--line:#e5e7eb;--acc:#1e3a8a;--teal:#0ea5a4;--tealD:#0f766e;--red:#dc2626}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.45 "Inter","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{padding:16px max(2vw,16px) 28px;display:flex;flex-direction:column;gap:12px;max-width:1800px;margin:0 auto}
-.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-bottom:12px;border-bottom:2px solid transparent;border-image:linear-gradient(90deg,#1e3a8a,#0ea5a4 55%,#f59e0b) 1}
-h1{font-size:20px;font-weight:600;letter-spacing:-.01em;margin:0}
-.sub{margin:3px 0 0;color:var(--muted);font-size:12.5px}
-.meta{display:flex;gap:24px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
-.meta b{display:block;color:var(--fg);font-weight:500;font-size:12.5px;margin-top:1px}
-.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.kpi{padding:11px 14px 10px;border:1px solid var(--line);border-top:4px solid var(--kc);border-radius:9px;transition:transform .12s,box-shadow .15s;position:relative;background:linear-gradient(180deg,var(--kt) 0%,#fff 65%);box-shadow:0 1px 2px -1px #11182714}
-.kpi::after{content:attr(data-ic);position:absolute;right:10px;top:8px;font-size:17px;opacity:.5}
+.wrap{padding:0 0 28px;display:flex;flex-direction:column;gap:14px;max-width:1800px;margin:0 auto}
+.topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;padding:15px max(2vw,20px);background:linear-gradient(120deg,#1e1b4b,#1e3a8a 55%,#0f766e);color:#fff;box-shadow:0 4px 14px -8px #11182766}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:36px;height:36px;border-radius:9px;background:#ffffff1f;border:1px solid #ffffff33;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.brandname{font-size:10.5px;font-weight:600;letter-spacing:.08em;color:#ffffffb0}
+h1{font-size:19px;font-weight:650;letter-spacing:-.01em;margin:1px 0 0;color:#fff}
+.topmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.livepill{display:inline-flex;align-items:center;gap:6px;background:#ffffff1a;border:1px solid #ffffff2e;border-radius:999px;padding:5px 12px;font-size:12px;color:#fff}
+.livepill::before{content:"";width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px #4ade8033}
+.updated{font-size:12px;color:#ffffffb3}
+.updated b{color:#fff;font-weight:500}
+.btn.ghost{background:#ffffff14;border-color:#ffffff40;color:#fff}
+.btn.ghost:hover{background:#ffffff26;border-color:#ffffff66}
+.subline{padding:0 max(2vw,20px);color:var(--muted);font-size:12.5px;margin:0}
+.filterbar{margin:0 max(2vw,20px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.ftag{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:var(--acc);letter-spacing:.04em}
+.wrap>.loadbar,.wrap>section{margin-left:max(2vw,20px);margin-right:max(2vw,20px)}
+.kpis{margin:0 max(2vw,20px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.kpi{padding:12px 14px;border:1px solid var(--line);border-top:3px solid var(--kc);border-radius:10px;transition:transform .12s,box-shadow .15s;position:relative;background:#fff;box-shadow:0 1px 2px -1px #11182714}
+.kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.kpi-label{display:block;font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.kpi-icon{width:28px;height:28px;border-radius:8px;background:var(--kt);color:var(--kc);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none}
 .kpi:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px var(--kc)}
 .kpi:nth-child(1){--kc:#1e3a8a;--kt:#eef2ff}.kpi:nth-child(2){--kc:#0ea5a4;--kt:#ecfeff}.kpi:nth-child(3){--kc:#7c3aed;--kt:#f5f3ff}.kpi:nth-child(4){--kc:#0284c7;--kt:#eff9ff}.kpi:nth-child(5){--kc:#d97706;--kt:#fffbeb}.kpi:nth-child(6){--kc:#dc2626;--kt:#fef2f2}
-.kpi span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;text-transform:uppercase;letter-spacing:.03em;font-size:10px}
-.kpi b{display:block;font-size:19px;font-weight:700;color:var(--kc);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.kpi small{display:block;font-size:11px;color:var(--muted)}
+.kpi b{display:block;font-size:21px;font-weight:700;color:var(--fg);margin-top:8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi small{display:block;font-size:11px;color:var(--muted);margin-top:7px;padding-top:7px;border-top:1px solid var(--line)}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .in,.btn,.mbtn{height:32px;border:1.5px solid #c7cedb;border-radius:7px;background:var(--bg);color:var(--fg);padding:0 10px;font:inherit;font-size:12.5px}
 .in{background:#fbfcfe}
@@ -128,16 +140,22 @@ tr:hover .ag{transform:scale(1.04)}
 </div>
 
 <div class="wrap" id="app" hidden>
-  <header class="head">
-    <div>
-      <h1>GIT Dashboard</h1>
-      <p class="sub">Goods in transit — submitted delivery notes with no inter-company reference, one row per item, from 1 Apr 2026. <span id="finding"></span></p>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">▦</div>
+      <div>
+        <div class="brandname">solarsquare</div>
+        <h1>GIT Dashboard</h1>
+      </div>
     </div>
-    <div class="meta">
-      <div>Reporting period<b id="period">—</b></div>
-      <div>Data refreshed<b id="asof">—</b></div>
+    <div class="topmeta">
+      <span class="livepill">Live</span>
+      <span class="updated">Period <b id="period">—</b></span>
+      <span class="updated">Updated <b id="asof">—</b></span>
+      <button class="btn ghost" type="button" onclick="location.reload()">⟳ Refresh</button>
     </div>
   </header>
+  <p class="subline">Goods in transit — submitted delivery notes with no inter-company reference, one row per item, from 1 Apr 2026. <span id="finding"></span></p>
 
   <div class="loadbar">
     <span>Months loaded:</span><span id="loaded" class="muted">—</span>
@@ -147,15 +165,16 @@ tr:hover .ag{transform:scale(1.04)}
   </div>
 
   <section class="kpis">
-    <div class="kpi" data-ic="₹"><span>Total amount</span><b id="k-amt">—</b><small>base_amount</small></div>
-    <div class="kpi" data-ic="▤"><span>Line items</span><b id="k-rows">—</b><small>Rows</small></div>
-    <div class="kpi" data-ic="▣"><span>Delivery notes</span><b id="k-dns">—</b><small>Distinct DNs</small></div>
-    <div class="kpi" data-ic="◉"><span>Customers</span><b id="k-cust">—</b><small>Distinct IDs</small></div>
-    <div class="kpi" data-ic="◫"><span>Total qty</span><b id="k-qty">—</b><small>qty</small></div>
-    <div class="kpi" data-ic="⚠"><span>Amount over 180 days</span><b id="k-old">—</b><small id="k-oldp">&nbsp;</small></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Total amount</span><span class="kpi-icon">₹</span></div><b id="k-amt">—</b><small>base_amount</small></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Line items</span><span class="kpi-icon">▤</span></div><b id="k-rows">—</b><small>Rows</small></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Delivery notes</span><span class="kpi-icon">▣</span></div><b id="k-dns">—</b><small>Distinct DNs</small></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Customers</span><span class="kpi-icon">◉</span></div><b id="k-cust">—</b><small>Distinct IDs</small></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Total qty</span><span class="kpi-icon">◫</span></div><b id="k-qty">—</b><small>qty</small></div>
+    <div class="kpi"><div class="kpi-top"><span class="kpi-label">Amount over 180 days</span><span class="kpi-icon">⚠</span></div><b id="k-old">—</b><small id="k-oldp">&nbsp;</small></div>
   </section>
 
-  <section style="display:flex;flex-direction:column;gap:8px">
+  <div class="filterbar">
+    <span class="ftag">⏷ Filters</span>
     <div class="row">
       <input class="in q" id="f-q" type="search" placeholder="Search all records: DN, customer, item, warehouse, address…">
       <input class="in sm" id="f-dn" type="search" placeholder="DN number">
@@ -165,10 +184,10 @@ tr:hover .ag{transform:scale(1.04)}
     <div class="row" id="multis">
       <label class="date">From <input class="in" id="f-from" type="date"></label>
       <label class="date">To <input class="in" id="f-to" type="date"></label>
-      <button class="link" type="button" id="clearall">Clear all filters</button>
+      <button class="link" type="button" id="clearall">Reset</button>
     </div>
     <div class="row"><div class="chips" id="chips"></div><div class="count" id="count"></div></div>
-  </section>
+  </div>
 
   <section>
     <div class="bar" style="margin-bottom:6px">
